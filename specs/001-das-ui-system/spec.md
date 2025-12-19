@@ -42,17 +42,20 @@ System operators need to configure all hardware components through a unified int
 
 ### User Story 3 - 实时数据可视化 (Priority: P1)
 
-System operators need to monitor real-time data streams through waterfall plots and frequency domain visualizations. The interface must display time-domain data as waterfall plots and frequency-domain data as spectrum plots with real-time updates.
+System operators need to monitor real-time data streams through time-domain waterfall plots and frequency-domain visualizations. The interface must display time-domain data (FIFO2) as waterfall plots with spatial position on x-axis and time on y-axis, and frequency-domain data (FIFO3) as single-point spectrum plots and frequency waterfall plots with real-time updates supporting ≥10fps dynamic refresh rate.
 
-**Why this priority**: Core monitoring capability providing immediate situational awareness for DAS system operation and event detection.
+**Why this priority**: Core monitoring capability providing immediate situational awareness for DAS system operation and event detection. Frequency domain visualization enables identification of vibration signatures, frequency analysis, and pattern recognition critical for security monitoring and infrastructure health assessment.
 
-**Independent Test**: Can be fully tested using simulated FIFO data streams and verifying visualizations render with proper mapping.
+**Independent Test**: Can be fully tested using simulated FIFO2 (time-domain) and FIFO3 (frequency-domain) data streams and verifying visualizations render with proper mapping, frequency range selection, color scaling, and performance requirements.
 
 **Acceptance Scenarios**:
 
-1. **Given** data acquisition is active, **When** FIFO2 data is received, **Then** waterfall plot displays spatial position on x-axis and time on y-axis with color-coded amplitude
-2. **Given** frequency analysis is enabled, **When** user selects frequency range, **Then** frequency domain display shows selected frequency components
-3. **Given** visualization is displayed, **When** user interacts with plots, **Then** system supports zoom, pan, and coordinate reading functions
+1. **Given** data acquisition is active, **When** FIFO2 time-domain data is received, **Then** waterfall plot displays spatial position on x-axis (0-50000m) and time on y-axis with color-coded amplitude for real-time monitoring
+2. **Given** frequency analysis is enabled, **When** user selects a specific distance point, **Then** single-point spectrum plot displays frequency response curve with frequency range 10-1000Hz and amplitude on y-axis
+3. **Given** frequency analysis is enabled, **When** data acquisition is active, **Then** frequency waterfall plot displays frequency evolution over time and space with frequency range selection (10-1000Hz) and ≥10fps refresh rate
+4. **Given** frequency range controls are displayed, **When** user adjusts frequency range (10-1000Hz), **Then** all frequency domain visualizations update to show selected frequency components in real-time
+5. **Given** frequency amplitude controls are displayed, **When** user adjusts color scaling or dynamic range, **Then** frequency domain plots update color mapping to optimize visibility of different amplitude ranges
+6. **Given** visualization is displayed, **When** user interacts with frequency domain plots, **Then** system supports zoom, pan, frequency coordinate reading, and peak frequency identification functions
 
 ---
 
@@ -121,7 +124,16 @@ System operators need real-time alert monitoring for anomaly detection and immed
 - **FR-003**: Users MUST be able to adjust EDFA gain, laser power, and FPGA parameters in real-time with immediate effect
 - **FR-004**: System MUST provide unified configuration interface for all hardware components (laser, EDFA, FBG, FPGA)
 - **FR-005**: System MUST display real-time waterfall plots with spatial position on x-axis and time on y-axis
-- **FR-006**: System MUST support frequency domain visualization with user-selectable frequency ranges
+- **FR-006**: System MUST support frequency domain visualization with user-selectable frequency ranges (10-1000Hz)
+- **FR-012**: System MUST maintain 60fps refresh rate for frequency domain visualizations # ← CONSTITUTION-COMPLIANT
+- **FR-018**: System MUST provide single-point frequency spectrum analysis for fixed spatial locations with FFT-based frequency response curves
+- **FR-019**: System MUST display frequency waterfall plots showing frequency evolution over time and space with three-dimensional representation (frequency x time x space)
+- **FR-020**: System MUST support real-time FFT processing of time-domain data to generate frequency domain information for FIFO3 data stream
+- **FR-021**: System MUST provide frequency range selection controls with adjustable low and high frequency boundaries (default 10-1000Hz)
+- **FR-022**: System MUST support dynamic color scaling and amplitude range adjustment for frequency domain visualizations
+- **FR-023**: System MUST maintain ≥10fps refresh rate for frequency waterfall plots to ensure real-time frequency evolution monitoring
+- **FR-024**: System MUST display peak frequency identification and magnitude measurement capabilities in frequency domain plots
+- **FR-025**: System MUST support coordinate reading functions showing specific frequency values and amplitudes in frequency domain visualizations
 - **FR-007**: System MUST save acquired data automatically with timestamp-based naming in multiple formats (.bin, .mat, HDF5)
 - **FR-008**: System MUST provide start/stop control for data acquisition with synchronized pulse output and ADC sampling
 - **FR-009**: System MUST monitor and display real-time performance metrics (sampling rate, data throughput, FIFO utilization)
@@ -144,6 +156,9 @@ System operators need real-time alert monitoring for anomaly detection and immed
 - **Signal Waveform**: Raw Rayleigh backscatter data with 10,000 sampling points representing voltage amplitude vs. distance
 - **Hardware Configuration**: Parameter sets for laser (power, wavelength, temperature), EDFA (gain, mode, pump current), FBG (temperature, TEC state), and FPGA (pulse parameters, acquisition window)
 - **Acquisition Data**: Time-domain data streams (FIFO1, FIFO2, FIFO3) with associated metadata and timestamps
+- **Frequency Domain Data**: FFT-processed frequency spectrum information with frequency bins, magnitude values, phase data, and peak frequency analysis
+- **Single-Point Spectrum**: Frequency response curve for fixed spatial location showing amplitude vs. frequency relationship
+- **Frequency Waterfall**: Three-dimensional visualization data showing frequency evolution over time and spatial dimensions
 - **Visualization State**: Current display parameters including zoom level, pan position, frequency range, and color mapping
 - **Storage Configuration**: File path, format preferences, naming conventions, and disk space allocation
 - **System Status**: Real-time metrics including sampling rates, data throughput, FIFO utilization, and hardware health indicators
