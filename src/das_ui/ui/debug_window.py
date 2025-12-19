@@ -49,6 +49,7 @@ class WaveformWidget(QWidget):
         self.x_range = (0.0, 50000.0)
         self.cursor_position = None
         self.grid_enabled = True
+        self.coordinate_callback = None
         self.colors = {
             'background': QColor(10, 10, 20),
             'grid': QColor(50, 50, 60),
@@ -141,6 +142,10 @@ class WaveformWidget(QWidget):
         except Exception as e:
             logger.error(f"Failed to update waveform: {e}")
 
+    def set_coordinate_callback(self, callback):
+        """Set callback function for coordinate updates"""
+        self.coordinate_callback = callback
+
     def _mouse_moved(self, pos):
         """Handle mouse movement for cursor display"""
         if hasattr(self, 'plot_item') and self.waveform_data is not None:
@@ -159,6 +164,10 @@ class WaveformWidget(QWidget):
                     self.h_line.setPos(y)
 
                     self.cursor_position = (distance, amplitude)
+
+                    # Call coordinate callback if set
+                    if self.coordinate_callback:
+                        self.coordinate_callback(distance, amplitude, idx)
 
     def get_cursor_position(self) -> Optional[Tuple[float, float]]:
         """Get current cursor position (distance, amplitude)"""
@@ -456,8 +465,43 @@ class DebugWindow(QWidget):
         splitter.addWidget(left_panel)
 
         # Right panel - Waveform display
+        right_panel = QWidget()
+        right_layout = QVBoxLayout()
+        right_panel.setLayout(right_layout)
+
+        # Waveform widget
         self.waveform_widget = WaveformWidget()
-        splitter.addWidget(self.waveform_widget)
+        # Set coordinate update callback
+        self.waveform_widget.set_coordinate_callback(self._update_coordinate_display)
+        right_layout.addWidget(self.waveform_widget)
+
+        # Coordinate display
+        coord_container = QWidget()
+        coord_layout = QHBoxLayout()
+        coord_container.setLayout(coord_layout)
+
+        # Distance coordinate label
+        self.distance_label = QLabel("Distance: --")
+        self.distance_label.setStyleSheet("QLabel { color: #00ff00; font-family: monospace; padding: 2px; }")
+        coord_layout.addWidget(self.distance_label)
+
+        coord_layout.addStretch()
+
+        # Amplitude coordinate label
+        self.amplitude_label = QLabel("Amplitude: --")
+        self.amplitude_label.setStyleSheet("QLabel { color: #00ff00; font-family: monospace; padding: 2px; }")
+        coord_layout.addWidget(self.amplitude_label)
+
+        coord_layout.addStretch()
+
+        # Sample index label
+        self.sample_index_label = QLabel("Sample: --")
+        self.sample_index_label.setStyleSheet("QLabel { color: #00ff00; font-family: monospace; padding: 2px; }")
+        coord_layout.addWidget(self.sample_index_label)
+
+        right_layout.addWidget(coord_container)
+
+        splitter.addWidget(right_panel)
 
         # Set splitter sizes
         splitter.setSizes([300, 900])
@@ -562,6 +606,21 @@ class DebugWindow(QWidget):
             self.debug_mode_checkbox.blockSignals(False)
             # Emit debug mode changed signal to reflect failure
             self.debug_mode_changed.emit(False)
+
+    def _update_coordinate_display(self, distance: float, amplitude: float, sample_index: int):
+        """Update coordinate display labels"""
+        # Update distance label
+        self.distance_label.setText(f"Distance: {distance:.1f} m")
+
+        # Update amplitude label
+        self.amplitude_label.setText(f"Amplitude: {amplitude:.4f}")
+
+        # Update sample index label
+        total_samples = len(self.waveform_widget.waveform_data) if self.waveform_widget.waveform_data is not None else 0
+        if total_samples > 0:
+            self.sample_index_label.setText(f"Sample: {sample_index}/{total_samples}")
+        else:
+            self.sample_index_label.setText("Sample: --")
 
     def _close_debug_window(self):
         """Close debug window and exit debug mode"""
