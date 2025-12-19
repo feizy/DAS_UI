@@ -253,6 +253,8 @@ class MainWindow(QMainWindow):
                     self.debug_window = DebugWindow(None)  # No parent = independent window
                     # Connect to window closed signal
                     self.debug_window.window_closed.connect(self._on_debug_window_closed)
+                    # Connect to debug mode state change signal
+                    self.debug_window.debug_mode_changed.connect(self._on_debug_mode_changed)
 
                 # Show debug window
                 self.debug_window.show()
@@ -279,6 +281,21 @@ class MainWindow(QMainWindow):
                 logger.error(f"Failed to open debug window: {e}")
                 self._close_debug_window()  # Cleanup on failure
 
+    def _on_debug_mode_changed(self, debug_mode_enabled):
+        """Handle debug mode state change from debug window"""
+        if debug_mode_enabled:
+            # Debug mode enabled
+            self.mode_label.setText("Mode: Debug Active")
+            self.status_indicator.setStyleSheet(
+                "QLabel { background-color: #FF5722; color: white; padding: 5px; border-radius: 3px; }"
+            )
+        else:
+            # Debug mode disabled, but window is still open
+            self.mode_label.setText("Mode: Debug Window Open")
+            self.status_indicator.setStyleSheet(
+                "QLabel { background-color: #FFC107; color: black; padding: 5px; border-radius: 3px; }"
+            )
+
     def _on_debug_window_closed(self):
         """Handle debug window closed event"""
         # Update UI state back to normal
@@ -301,11 +318,12 @@ class MainWindow(QMainWindow):
             try:
                 # Close and clean up debug window
                 if self.debug_window:
-                    # Disconnect signal to prevent double handling
+                    # Disconnect signals to prevent double handling
                     try:
                         self.debug_window.window_closed.disconnect()
+                        self.debug_window.debug_mode_changed.disconnect()
                     except:
-                        pass  # Signal might already be disconnected
+                        pass  # Signals might already be disconnected
 
                     self.debug_window.close()
                     self.debug_window = None

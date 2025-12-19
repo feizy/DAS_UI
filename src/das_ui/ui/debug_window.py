@@ -24,7 +24,7 @@ except ImportError:
     logging.warning("PyQtGraph not available - using fallback rendering")
     PYQTGRAPH_AVAILABLE = False
 
-from ..hardware.interfaces.pcie_interface import get_pcie_interface, AcquisitionMode
+from ..hardware.interfaces.pcie_interface import get_pcie_interface, AcquisitionMode, FIFOType
 from ..hardware.interfaces.rs232_interface import get_rs232_interface, DeviceType
 from ..data.models import SignalWaveform, HardwareConfiguration
 from ..performance.threading import get_thread_manager, performance_context, ThreadPriority
@@ -373,6 +373,8 @@ class DebugWindow(QWidget):
 
     # Signal emitted when window is closed
     window_closed = Signal()
+    # Signal emitted when debug mode state changes
+    debug_mode_changed = Signal(bool)  # debug_mode_enabled
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -497,7 +499,7 @@ class DebugWindow(QWidget):
 
     def _toggle_debug_mode(self, state):
         """Toggle debug mode on/off"""
-        new_debug_mode = state == Qt.Checked
+        new_debug_mode = (state == 2)  # 2 is Qt.CheckState.Checked
 
         # Prevent recursive calls
         if new_debug_mode == self.is_debug_mode:
@@ -509,6 +511,10 @@ class DebugWindow(QWidget):
             self._enter_debug_mode()
         else:
             self._exit_debug_mode()
+
+        # Emit debug mode state change signal
+        logger.info(f"Emitting debug mode changed signal: {self.is_debug_mode}")
+        self.debug_mode_changed.emit(self.is_debug_mode)
 
     def _enter_debug_mode(self):
         """Enter debug mode"""
@@ -533,13 +539,15 @@ class DebugWindow(QWidget):
                 self.acquisition_active = True
                 self.manual_trigger_button.setEnabled(True)
                 self.status_label.setText("Status: Debug Mode - Single Frame")
-                logger.info(f"Entered debug mode with session {session_id}")
+                # Emit signal to confirm debug mode is active
+                self.debug_mode_changed.emit(True)
             else:
-                logger.error("Failed to start debug mode acquisition")
                 self.is_debug_mode = False  # Don't trigger checkbox state change
                 self.debug_mode_checkbox.blockSignals(True)
                 self.debug_mode_checkbox.setChecked(False)
                 self.debug_mode_checkbox.blockSignals(False)
+                # Emit debug mode changed signal to reflect failure
+                self.debug_mode_changed.emit(False)
 
             # Check constitutional compliance (<3 second startup)
             startup_time = (time.time() - start_time) * 1000
@@ -552,6 +560,8 @@ class DebugWindow(QWidget):
             self.debug_mode_checkbox.blockSignals(True)
             self.debug_mode_checkbox.setChecked(False)
             self.debug_mode_checkbox.blockSignals(False)
+            # Emit debug mode changed signal to reflect failure
+            self.debug_mode_changed.emit(False)
 
     def _close_debug_window(self):
         """Close debug window and exit debug mode"""
@@ -601,7 +611,7 @@ class DebugWindow(QWidget):
 
                 # Read single frame from FIFO2
                 data = pcie_interface.read_fifo_sync(
-                    pcie_interface.FIFOType.FIFO2,
+                    FIFOType.FIFO2,
                     10000  # 10,000 points
                 )
 
@@ -609,6 +619,7 @@ class DebugWindow(QWidget):
                     # Create waveform and update display
                     waveform = SignalWaveform(
                         data_points=data,
+                        timestamp=time.time(),
                         distance_range=(0.0, 50000.0),
                         session_id=self.session_id
                     )
@@ -653,4 +664,8 @@ class DebugWindow(QWidget):
         """Handle window close event"""
         self._exit_debug_mode()
         self.window_closed.emit()
+        # Ensure debug mode state is set to false when closing
+        if self.is_debug_mode:
+            self.is_debug_mode = False
+            self.debug_mode_changed.emit(False)
         super().closeEvent(event)
