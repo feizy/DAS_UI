@@ -1,0 +1,133 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# C++ extensions
+*.cpp
+*.h
+*.pyx
+*.pxd
+build/
+temp.win-amd64-3.11/
+
+# Performance profiling
+*.prof
+*.profile
+
+# Hardware interface logs
+hardware_logs/
+interface_errors/
+
+# Configuration with secrets
+config/secrets.json
+config/production.json
+*.secret
+
+# Temporary data files
+data/temp/
+data/cache/*.npy
+data/*.bin
+data/*.mat
+data/*.hdf5
+data/*.h5
+
+# Test artifacts
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+.nox/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# Environments
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Redis dump
+dump.rdb
+
+# PostgreSQL
+*.sql.dump
+
+# Matplotlib
+mpl_data/
+
+# PyQtGraph
+.pgd/
+
+# Application specific
+logs/
+performance_reports/
+calibration_data/
+alert_history/
+acquisition_sessions/
+
+# Documentation build
+docs/_build/
+site/
+
+# Backup files
+*.bak
+*.backup
+*.tmp
+分布式光纤传感系统硬件设计.pdf

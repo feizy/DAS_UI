@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git fetch:*)",
+      "Bash(powershell:*)",
+      "WebSearch",
+      "mcp__web-search-prime__webSearchPrime",
+      "Bash(ls:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(python:*)"
+    ]
+  }
+}

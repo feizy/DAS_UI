@@ -1,0 +1,426 @@
+# Data Processing Contract
+# OpenAPI 3.0 specification for DAS data processing and visualization
+
+openapi: 3.0.3
+info:
+  title: DAS Data Processing API
+  description: RESTful API for signal processing, visualization, and data management
+  version: 1.0.0
+
+paths:
+  /processing/analyze:
+    post:
+      summary: Analyze signal waveform
+      tags:
+        - Signal Processing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: number
+                  description: Raw signal data points
+                parameters:
+                  $ref: '#/components/schemas/ProcessingParameters'
+      responses:
+        '200':
+          description: Signal analysis completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisResult'
+
+  /processing/filter:
+    post:
+      summary: Apply digital filter to signal
+      tags:
+        - Signal Processing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: number
+                  description: Input signal data
+                filter_type:
+                  type: string
+                  enum: [lowpass, highpass, bandpass, bandstop]
+                cutoff_frequency:
+                  type: number
+                  description: Cutoff frequency in Hz
+                order:
+                  type: integer
+                  minimum: 1
+                  maximum: 10
+                  description: Filter order
+      responses:
+        '200':
+          description: Filter applied successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  filtered_data:
+                    type: array
+                    items:
+                      type: number
+                    description: Filtered signal data
+
+  /processing/fft:
+    post:
+      summary: Compute FFT of signal
+      tags:
+        - Signal Processing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: number
+                  description: Time-domain signal data
+                sample_rate:
+                  type: number
+                  description: Sampling rate in Hz
+                window_function:
+                  type: string
+                  enum: [hanning, hamming, blackman, rectangular]
+                  default: hanning
+      responses:
+        '200':
+          description: FFT computed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FFTResult'
+
+  /visualization/waterfall:
+    post:
+      summary: Generate waterfall plot data
+      tags:
+        - Visualization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data_stream:
+                  type: array
+                  items:
+                    type: array
+                    items:
+                      type: number
+                  description: Time-series data for waterfall plot
+                color_map:
+                  type: string
+                  enum: [viridis, plasma, inferno, magma, jet]
+                  default: viridis
+                time_range:
+                  type: array
+                  items:
+                    type: number
+                  minItems: 2
+                  maxItems: 2
+                  description: Time range for display
+                distance_range:
+                  type: array
+                  items:
+                    type: number
+                  minItems: 2
+                  maxItems: 2
+                  description: Distance range for display
+      responses:
+        '200':
+          description: Waterfall plot data generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaterfallData'
+
+  /visualization/waveform:
+    post:
+      summary: Generate waveform plot data
+      tags:
+        - Visualization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: number
+                  description: Signal data points
+                x_axis:
+                  type: array
+                  items:
+                    type: number
+                  description: X-axis values (distance or time)
+                plot_config:
+                  $ref: '#/components/schemas/PlotConfiguration'
+      responses:
+        '200':
+          description: Waveform plot data generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaveformData'
+
+  /data/export:
+    post:
+      summary: Export data to specified format
+      tags:
+        - Data Management
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                session_id:
+                  type: string
+                  description: Session identifier
+                format:
+                  type: string
+                  enum: [bin, mat, hdf5, csv]
+                  description: Export format
+                file_path:
+                  type: string
+                  description: Output file path
+                include_metadata:
+                  type: boolean
+                  default: true
+                  description: Include metadata in export
+      responses:
+        '200':
+          description: Data exported successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  file_path:
+                    type: string
+                    description: Exported file path
+                  file_size:
+                    type: integer
+                    description: File size in bytes
+                  export_time:
+                    type: string
+                    format: date-time
+                    description: Export timestamp
+
+  /data/import:
+    post:
+      summary: Import data from file
+      tags:
+        - Data Management
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Data file to import
+                format:
+                  type: string
+                  enum: [bin, mat, hdf5, csv]
+                  description: File format
+      responses:
+        '200':
+          description: Data imported successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id:
+                    type: string
+                    description: Generated session identifier
+                  data_points:
+                    type: integer
+                    description: Number of data points imported
+                  metadata:
+                    type: object
+                    description: Imported metadata
+
+components:
+  schemas:
+    ProcessingParameters:
+      type: object
+      properties:
+        window_size:
+          type: integer
+          minimum: 10
+          maximum: 10000
+          description: Processing window size
+        overlap:
+          type: number
+          minimum: 0
+          maximum: 0.9
+          description: Window overlap ratio
+        sampling_rate:
+          type: number
+          description: Sampling rate in Hz
+        distance_resolution:
+          type: number
+          description: Distance resolution in meters
+
+    AnalysisResult:
+      type: object
+      properties:
+        peak_amplitude:
+          type: number
+          description: Maximum signal amplitude
+        peak_location:
+          type: number
+          description: Location of peak amplitude
+        mean_amplitude:
+          type: number
+          description: Mean signal amplitude
+        std_deviation:
+          type: number
+          description: Standard deviation
+        snr:
+          type: number
+          description: Signal-to-noise ratio
+        processing_time:
+          type: number
+          description: Processing time in milliseconds
+
+    FFTResult:
+      type: object
+      properties:
+        frequencies:
+          type: array
+          items:
+            type: number
+          description: Frequency bins
+        magnitudes:
+          type: array
+          items:
+            type: number
+          description: Magnitude values
+        phases:
+          type: array
+          items:
+            type: number
+          description: Phase values
+        peak_frequency:
+          type: number
+          description: Dominant frequency
+        peak_magnitude:
+          type: number
+          description: Magnitude at peak frequency
+
+    PlotConfiguration:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Plot title
+        x_label:
+          type: string
+          description: X-axis label
+        y_label:
+          type: string
+          description: Y-axis label
+        grid_enabled:
+          type: boolean
+          default: true
+          description: Show grid
+        auto_scale:
+          type: boolean
+          default: true
+          description: Auto-scale axes
+        x_range:
+          type: array
+          items:
+            type: number
+          minItems: 2
+          maxItems: 2
+          description: X-axis range
+        y_range:
+          type: array
+          items:
+            type: number
+          minItems: 2
+          maxItems: 2
+          description: Y-axis range
+
+    WaterfallData:
+      type: object
+      properties:
+        image_data:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+          description: 2D array for waterfall plot
+        x_axis:
+          type: array
+          items:
+            type: number
+          description: X-axis values (distance)
+        y_axis:
+          type: array
+          items:
+            type: number
+          description: Y-axis values (time)
+        color_scale:
+          type: array
+          items:
+            type: number
+          minItems: 2
+          maxItems: 2
+          description: Color scale range
+
+    WaveformData:
+      type: object
+      properties:
+        x_data:
+          type: array
+          items:
+            type: number
+          description: X-axis data
+        y_data:
+          type: array
+          items:
+            type: number
+          description: Y-axis data (signal amplitude)
+        plot_config:
+          $ref: '#/components/schemas/PlotConfiguration'
+
+tags:
+  - name: Signal Processing
+    description: Signal analysis and processing operations
+  - name: Visualization
+    description: Data visualization and plotting operations
+  - name: Data Management
+    description: Data import, export, and storage operations

@@ -1,0 +1,76 @@
+# Core GUI Framework - Constitution Compliant (Python 3.11+)
+PySide6==6.6.0
+PyQtGraph==0.13.3
+
+# Performance and Optimization - Constitution Requirements
+numpy==1.26.0
+scipy==1.13.0
+PyOpenGL==3.1.7
+
+# C++ Extensions for Performance Bottlenecks
+Cython>=3.0.0
+PyBind11>=2.10.0
+
+# GPU Acceleration for High-Performance Rendering
+# CuPy>=12.0.0  # Commented out - CUDA version dependent
+
+# JIT Compilation for Performance Optimization
+Numba>=0.58.0
+
+# Scientific Computing and Signal Processing
+h5py==3.10.0
+
+# Hardware Interfaces
+pyserial==3.5
+matplotlib==3.8.0
+
+# Data Storage and Time-Series - Constitution Requirements
+redis>=5.0.0
+psycopg2-binary==2.9.7
+sqlalchemy==2.0.23
+
+# Real-time Communication
+websockets==11.0.3
+aiohttp==3.8.6
+
+# Configuration and Utilities
+pyyaml>=6.0
+python-dotenv>=1.0.0
+
+# Development and Testing - Constitution Validation
+pytest>=7.4.0
+pytest-qt>=4.2.0
+pytest-cov>=4.1.0
+pytest-asyncio>=0.21.0
+pytest-mock>=3.12.0
+
+# Performance Monitoring
+psutil>=5.9.0
+memory-profiler>=0.61.0
+
+# Code Quality
+black>=23.0.0
+flake8>=6.0.0
+mypy>=1.5.0
+pre-commit>=3.4.0
+
+# Type Hints
+types-PyYAML>=6.0.0
+types-redis>=4.6.0
+
+# Documentation
+sphinx>=7.1.0
+sphinx-rtd-theme>=1.3.0
+
+# Build and Distribution
+build>=0.10.0
+twine>=4.0.0
+wheel>=0.41.0
+
+# Optional: Advanced Performance Libraries (install separately based on your system)
+# GPU acceleration:
+# pip install cupy-cuda11x>=12.0.0  # For CUDA 11.x
+# pip install cupy-cuda12x>=12.0.0  # For CUDA 12.x
+
+# Intel optimization (Intel CPUs only):
+# pip install intel-numpy>=1.26.0

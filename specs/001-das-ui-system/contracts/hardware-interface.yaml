@@ -1,0 +1,433 @@
+# Hardware Interface Contract
+# OpenAPI 3.0 specification for DAS hardware communication
+
+openapi: 3.0.3
+info:
+  title: DAS Hardware Interface API
+  description: RESTful API for controlling DAS hardware components
+  version: 1.0.0
+
+paths:
+  /hardware/laser:
+    get:
+      summary: Get laser configuration and status
+      tags:
+        - Laser
+      responses:
+        '200':
+          description: Laser configuration retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaserConfiguration'
+
+    post:
+      summary: Update laser configuration
+      tags:
+        - Laser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaserConfiguration'
+      responses:
+        '200':
+          description: Laser configuration updated successfully
+        '400':
+          description: Invalid configuration parameters
+        '500':
+          description: Hardware communication error
+
+  /hardware/edfa:
+    get:
+      summary: Get EDFA configuration and status
+      tags:
+        - EDFA
+      responses:
+        '200':
+          description: EDFA configuration retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EDFAConfiguration'
+
+    post:
+      summary: Update EDFA configuration
+      tags:
+        - EDFA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EDFAConfiguration'
+      responses:
+        '200':
+          description: EDFA configuration updated successfully
+        '400':
+          description: Invalid configuration parameters
+        '500':
+          description: Hardware communication error
+
+  /hardware/fbg:
+    get:
+      summary: Get FBG temperature control status
+      tags:
+        - FBG
+      responses:
+        '200':
+          description: FBG status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FBGConfiguration'
+
+    post:
+      summary: Update FBG temperature control
+      tags:
+        - FBG
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FBGConfiguration'
+      responses:
+        '200':
+          description: FBG configuration updated successfully
+        '400':
+          description: Invalid configuration parameters
+        '500':
+          description: Hardware communication error
+
+  /hardware/fpga:
+    get:
+      summary: Get FPGA acquisition configuration
+      tags:
+        - FPGA
+      responses:
+        '200':
+          description: FPGA configuration retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FPGAConfiguration'
+
+    post:
+      summary: Update FPGA acquisition configuration
+      tags:
+        - FPGA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FPGAConfiguration'
+      responses:
+        '200':
+          description: FPGA configuration updated successfully
+        '400':
+          description: Invalid configuration parameters
+        '500':
+          description: Hardware communication error
+
+  /acquisition/start:
+    post:
+      summary: Start data acquisition
+      tags:
+        - Acquisition
+      responses:
+        '200':
+          description: Acquisition started successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id:
+                    type: string
+                    description: Unique session identifier
+                  start_time:
+                    type: string
+                    format: date-time
+                    description: Acquisition start time
+        '500':
+          description: Failed to start acquisition
+
+  /acquisition/stop:
+    post:
+      summary: Stop data acquisition
+      tags:
+        - Acquisition
+      responses:
+        '200':
+          description: Acquisition stopped successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id:
+                    type: string
+                    description: Session identifier
+                  end_time:
+                    type: string
+                    format: date-time
+                    description: Acquisition end time
+                  data_points:
+                    type: integer
+                    description: Total data points collected
+        '400':
+          description: No active acquisition session
+
+  /acquisition/status:
+    get:
+      summary: Get current acquisition status
+      tags:
+        - Acquisition
+      responses:
+        '200':
+          description: Acquisition status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcquisitionStatus'
+
+  /system/status:
+    get:
+      summary: Get overall system status
+      tags:
+        - System
+      responses:
+        '200':
+          description: System status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatus'
+
+components:
+  schemas:
+    LaserConfiguration:
+      type: object
+      properties:
+        output_power:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Output power in milliwatts
+        wavelength:
+          type: number
+          minimum: 1520
+          maximum: 1570
+          description: Wavelength in nanometers
+        temperature:
+          type: number
+          minimum: 10
+          maximum: 40
+          description: Laser temperature in Celsius
+        status:
+          type: string
+          enum: [ok, warning, error]
+          description: Laser health status
+      required:
+        - output_power
+        - wavelength
+        - temperature
+
+    EDFAConfiguration:
+      type: object
+      properties:
+        gain_forward:
+          type: number
+          minimum: 0
+          maximum: 30
+          description: Forward gain in dB
+        gain_backward:
+          type: number
+          minimum: 0
+          maximum: 30
+          description: Backward gain in dB
+        mode:
+          type: string
+          enum: [APC, ACC]
+          description: Gain control mode
+        pump_current:
+          type: number
+          minimum: 0
+          maximum: 2000
+          description: Pump current in milliamperes
+        status:
+          type: string
+          enum: [ok, warning, error]
+          description: EDFA health status
+      required:
+        - gain_forward
+        - gain_backward
+        - mode
+
+    FBGConfiguration:
+      type: object
+      properties:
+        target_temperature:
+          type: number
+          minimum: 10
+          maximum: 40
+          description: Target temperature in Celsius
+        tec_enabled:
+          type: boolean
+          description: TEC controller enabled
+        current_temperature:
+          type: number
+          minimum: 10
+          maximum: 40
+          description: Current temperature in Celsius
+        status:
+          type: string
+          enum: [ok, warning, error]
+          description: FBG health status
+      required:
+        - target_temperature
+        - tec_enabled
+
+    FPGAConfiguration:
+      type: object
+      properties:
+        pulse_width:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          description: Pulse width in clock cycles
+        pulse_period:
+          type: integer
+          minimum: 100
+          maximum: 10000
+          description: Pulse period in clock cycles
+        acquisition_start:
+          type: integer
+          minimum: 0
+          description: Acquisition window start point
+        acquisition_length:
+          type: integer
+          minimum: 1000
+          maximum: 20000
+          description: Acquisition window length
+        sampling_ratio:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Time sampling ratio
+        spatial_interval:
+          type: integer
+          minimum: 1
+          description: Spatial sampling interval
+        differential_mode:
+          type: string
+          enum: [reference, adjacent]
+          description: Differential measurement mode
+        status:
+          type: string
+          enum: [ok, warning, error]
+          description: FPGA health status
+      required:
+        - pulse_width
+        - pulse_period
+        - acquisition_start
+        - acquisition_length
+
+    AcquisitionStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [idle, running, debug, error]
+          description: Current acquisition status
+        session_id:
+          type: string
+          description: Active session identifier
+        sampling_rate:
+          type: number
+          description: Current sampling rate in Hz
+        pulse_frequency:
+          type: number
+          description: Current pulse frequency in Hz
+        data_throughput:
+          type: number
+          description: Data throughput in MB/s
+        fifo_utilization:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: FIFO buffer utilization percentage
+        start_time:
+          type: string
+          format: date-time
+          description: Session start time
+      required:
+        - status
+        - sampling_rate
+        - pulse_frequency
+
+    SystemStatus:
+      type: object
+      properties:
+        overall_status:
+          type: string
+          enum: [healthy, warning, error]
+          description: Overall system health status
+        acquisition_status:
+          $ref: '#/components/schemas/AcquisitionStatus'
+        hardware_health:
+          type: object
+          properties:
+            laser:
+              type: string
+              enum: [ok, warning, error]
+            edfa:
+              type: string
+              enum: [ok, warning, error]
+            fpga:
+              type: string
+              enum: [ok, warning, error]
+            temperature:
+              type: string
+              enum: [ok, warning, error]
+        disk_space:
+          type: object
+          properties:
+            used_gb:
+              type: number
+            free_gb:
+              type: number
+            total_gb:
+              type: number
+        error_count:
+          type: integer
+          minimum: 0
+          description: Total error count
+        last_error:
+          type: string
+          description: Last error message
+        timestamp:
+          type: string
+          format: date-time
+          description: Status timestamp
+      required:
+        - overall_status
+        - acquisition_status
+        - timestamp
+
+tags:
+  - name: Laser
+    description: Laser control and monitoring
+  - name: EDFA
+    description: EDFA amplifier control and monitoring
+  - name: FBG
+    description: FBG temperature control and monitoring
+  - name: FPGA
+    description: FPGA acquisition configuration and monitoring
+  - name: Acquisition
+    description: Data acquisition control and monitoring
+  - name: System
+    description: Overall system status and health monitoring
