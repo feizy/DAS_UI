@@ -14,7 +14,9 @@
       "Bash(del:*)",
       "Bash(findstr:*)",
       "Bash(E:\\code\\das_ui\\venv\\Scripts\\python.exe:*)",
-      "Bash(E:/code/das_ui/venv/Scripts/python.exe:*)"
+      "Bash(E:/code/das_ui/venv/Scripts/python.exe:*)",
+      "Bash(git add:*)",
+      "Bash(git remote add:*)"
     ]
   }
 }
