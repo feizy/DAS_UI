@@ -7,7 +7,14 @@
       "mcp__web-search-prime__webSearchPrime",
       "Bash(ls:*)",
       "Bash(git rev-parse:*)",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(set PYTHONPATH=E:codedas_uisrc:*)",
+      "Bash(cat:*)",
+      "Bash(find:*)",
+      "Bash(del:*)",
+      "Bash(findstr:*)",
+      "Bash(E:\\code\\das_ui\\venv\\Scripts\\python.exe:*)",
+      "Bash(E:/code/das_ui/venv/Scripts/python.exe:*)"
     ]
   }
 }
